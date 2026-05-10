@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Trust Dashboard | John Simpson</title>
+<meta name="description" content="Real-time command center for monitoring, governing, and intervening in autonomous AI purchasing agents. A portfolio demo by John Simpson.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ============================================================
+   CSS CUSTOM PROPERTIES & RESET
+   ============================================================ */
+:root {
+  --bg-primary: #0a0e17;
+  --bg-secondary: #111827;
+  --bg-card: #1a2235;
+  --bg-card-hover: #1e2943;
+  --bg-surface: #0f1623;
+  --bg-modal: #141c2e;
+  --text-primary: #e8ecf4;
+  --text-secondary: #8896ab;
+  --text-muted: #5a6880;
+  --border-color: #2a3548;
+  --border-subtle: #1e2b3e;
+
+  --accent-blue: #3b82f6;
+  --accent-blue-glow: rgba(59,130,246,0.15);
+  --accent-green: #10b981;
+  --accent-green-dim: rgba(16,185,129,0.15);
+  --accent-yellow: #f59e0b;
+  --accent-yellow-dim: rgba(245,158,11,0.15);
+  --accent-red: #ef4444;
+  --accent-red-dim: rgba(239,68,68,0.12);
+  --accent-purple: #8b5cf6;
+  --accent-orange: #f97316;
+
+  --agent-alpha: #3b82f6;
+  --agent-travel: #8b5cf6;
+  --agent-saas: #10b981;
+  --agent-adspend: #f97316;
+
+  --font-display: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.3), 0 0 0 1px var(--border-subtle);
+  --shadow-elevated: 0 8px 30px rgba(0,0,0,0.4), 0 0 0 1px var(--border-color);
+  --shadow-glow-blue: 0 0 20px rgba(59,130,246,0.2);
+
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 400ms ease;
+}
+
+/* ============================================================
+   LIGHT MODE OVERRIDES
+   ============================================================ */
+[data-theme="light"] {
+  --bg-primary: #f5f7fa;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0f4f8;
+  --bg-surface: #eef2f7;
+  --bg-modal: #ffffff;
+  --text-primary: #1a202c;
+  --text-secondary: #4a5568;
+  --text-muted: #a0aec0;
+  --border-color: #e2e8f0;
+  --border-subtle: #edf2f7;
+
+  --accent-blue-glow: rgba(59,130,246,0.1);
+  --accent-green-dim: rgba(16,185,129,0.1);
+  --accent-yellow-dim: rgba(245,158,11,0.1);
+  --accent-red-dim: rgba(239,68,68,0.08);
+
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.08), 0 0 0 1px var(--border-subtle);
+  --shadow-elevated: 0 8px 30px rgba(0,0,0,0.1), 0 0 0 1px var(--border-color);
+  --shadow-glow-blue: 0 0 20px rgba(59,130,246,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+h1,h2,h3,h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 1.5rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.header-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.header-title span { color: var(--text-muted); font-weight: 400; font-size: 0.8rem; margin-left: 0.5rem; }
+.header-right { display: flex; align-items: center; gap: 0.5rem; }
+.header-mode-badge {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+  background: var(--accent-blue-glow);
+  color: var(--accent-blue);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.header-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.header-btn:hover {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+.header-btn.pause-all-active {
+  background: var(--accent-red-dim);
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+}
+.header-btn svg { width: 15px; height: 15px; }
+.back-link {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+.back-link:hover { color: var(--accent-blue); }
+
+/* Theme Toggle */
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition-fast);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
+}
+.theme-toggle:hover {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+.hero {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 3.5rem 1.5rem 3rem;
+  text-align: center;
+}
+.hero-inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.hero h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+.hero h2 .accent { color: var(--accent-blue); }
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 2rem;
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+.hero-cta:hover {
+  background: #2563eb;
+  box-shadow: var(--shadow-glow-blue);
+}
+.hero-byline {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 1.5rem;
+}
+.hero.dismissed {
+  display: none;
+}
+
+/* ============================================================
+   AGENT CARDS ROW
+   ============================================================ */
+.agent-cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.agent-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  position: relative;
+  transition: all var(--transition-normal);
+  overflow: hidden;
+}
+.agent-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.agent-card[data-agent="alpha"]::before { background: var(--agent-alpha); }
+.agent-card[data-agent="travel"]::before { background: var(--agent-travel); }
+.agent-card[data-agent="saas"]::before { background: var(--agent-saas); }
+.agent-card[data-agent="adspend"]::before { background: var(--agent-adspend); }
+.agent-card:hover { background: var(--bg-card-hover); }
+.agent-card.paused {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+.agent-card.anomaly-flash {
+  animation: anomalyPulse 0.6s ease;
+}
+@keyframes anomalyPulse {
+  0%,100% { box-shadow: none; }
+  50% { box-shadow: 0 0 20px var(--accent-red-dim), inset 0 0 15px var(--accent-red-dim); }
+}
+.agent-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+}
+.agent-name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: -0.01em;
+}
+.agent-card[data-agent="alpha"] .agent-name { color: var(--agent-alpha); }
+.agent-card[data-agent="travel"] .agent-name { color: var(--agent-travel); }
+.agent-card[data-agent="saas"] .agent-name { color: var(--agent-saas); }
+.agent-card[data-agent="adspend"] .agent-name { color: var(--agent-adspend); }
+.agent-category {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+.agent-subtitle {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+  font-style: italic;
+}
+.agent-status-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.agent-status-badge.running {
+  background: var(--accent-green-dim);
+  color: var(--accent-green);
+}
+.agent-status-badge.paused {
+  background: rgba(107,114,128,0.2);
+  color: #9ca3af;
+}
+.agent-status-badge.ready {
+  background: var(--accent-blue-glow);
+  color: var(--accent-blue);
+}
+.agent-status-badge.flagged {
+  background: var(--accent-red-dim);
+  color: var(--accent-red);
+  animation: flaggedBlink 1.2s infinite;
+}
+@keyframes flaggedBlink {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Trust Score */
+.agent-trust {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.trust-ring {
+  width: 40px; height: 40px;
+  position: relative;
+}
+.trust-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.trust-ring-bg { fill: none; stroke: var(--border-color); stroke-width: 4; }
+.trust-ring-fg { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease, stroke 0.4s ease; }
+.trust-value {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 800; font-family: var(--font-mono);
+}
+.trust-label { font-size: 0.68rem; color: var(--text-muted); }
+.trust-label strong { color: var(--text-primary); font-weight: 600; }
+
+/* Budget Bar */
+.budget-section { margin-bottom: 0.5rem; }
+.budget-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+.budget-info .budget-spent { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
+.budget-bar {
+  height: 6px;
+  background: var(--border-color);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.budget-bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 0.6s ease, background 0.4s ease;
+  background: var(--accent-green);
+}
+.budget-bar-fill.warning { background: var(--accent-yellow); }
+.budget-bar-fill.danger { background: var(--accent-red); }
+
+/* Agent Controls */
+.agent-controls {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.agent-ctrl-btn {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  padding: 0.35rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.agent-ctrl-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+.agent-ctrl-btn.pause-btn:hover { border-color: var(--accent-yellow); color: var(--accent-yellow); }
+.agent-ctrl-btn.resume-btn { border-color: var(--accent-green); color: var(--accent-green); background: var(--accent-green-dim); }
+
+/* ============================================================
+   MAIN CONTENT AREA
+   ============================================================ */
+.main-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: calc(100vh - 60px - 140px - 50px);
+}
+
+/* Activity Feed */
+.activity-panel {
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+}
+.panel-header {
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-secondary);
+}
+.panel-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+.panel-count {
+  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+.activity-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+  max-height: calc(100vh - 310px);
+}
+.activity-feed::-webkit-scrollbar { width: 6px; }
+.activity-feed::-webkit-scrollbar-track { background: transparent; }
+.activity-feed::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+/* Feed empty state */
+.feed-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+.feed-empty-icon { font-size: 2rem; opacity: 0.3; margin-bottom: 0.75rem; }
+.feed-empty-text { font-size: 0.82rem; line-height: 1.6; max-width: 280px; }
+
+.feed-item {
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  animation: feedSlideIn 0.3s ease;
+}
+@keyframes feedSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.feed-item:hover { background: var(--bg-card); }
+.feed-item.selected { background: var(--bg-card); border-left: 3px solid var(--accent-blue); }
+.feed-item.anomaly { background: var(--accent-red-dim); border-left: 3px solid var(--accent-red); }
+.feed-item-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.feed-agent-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.feed-agent-dot.alpha { background: var(--agent-alpha); }
+.feed-agent-dot.travel { background: var(--agent-travel); }
+.feed-agent-dot.saas { background: var(--agent-saas); }
+.feed-agent-dot.adspend { background: var(--agent-adspend); }
+.feed-agent-name { font-size: 0.72rem; font-weight: 700; }
+.feed-type {
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.feed-type.PURCHASE { background: var(--accent-green-dim); color: var(--accent-green); }
+.feed-type.SEARCH { background: var(--accent-blue-glow); color: var(--accent-blue); }
+.feed-type.COMPARE { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+.feed-type.FLAGGED { background: var(--accent-red-dim); color: var(--accent-red); }
+.feed-type.PAUSED { background: rgba(107,114,128,0.2); color: #9ca3af; }
+.feed-type.RESUMED { background: var(--accent-green-dim); color: var(--accent-green); }
+.feed-time {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-left: auto;
+}
+.feed-description {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding-left: 1.1rem;
+}
+.feed-amount {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Detail Panel */
+.detail-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+}
+.detail-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  max-height: calc(100vh - 310px);
+}
+.detail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 2rem;
+}
+.detail-empty-icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3; }
+.detail-empty-text { font-size: 0.85rem; }
+
+/* Audit Trail Detail */
+.audit-section {
+  margin-bottom: 1.25rem;
+}
+.audit-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.audit-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.audit-agent-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-sm);
+}
+.audit-agent-badge.alpha { background: rgba(59,130,246,0.15); color: var(--agent-alpha); }
+.audit-agent-badge.travel { background: rgba(139,92,246,0.15); color: var(--agent-travel); }
+.audit-agent-badge.saas { background: rgba(16,185,129,0.15); color: var(--agent-saas); }
+.audit-agent-badge.adspend { background: rgba(249,115,22,0.15); color: var(--agent-adspend); }
+
+.audit-amount-big {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.audit-reasoning {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.audit-reasoning p { margin-bottom: 0.5rem; }
+.audit-reasoning p:last-child { margin-bottom: 0; }
+.audit-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.audit-meta-item {
+  background: var(--bg-card);
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+.audit-meta-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.15rem;
+}
+.audit-meta-value {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.anomaly-banner {
+  background: var(--accent-red-dim);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+}
+.anomaly-banner-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-red);
+  margin-bottom: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.anomaly-banner-text {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.anomaly-severity {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 0.1rem 0.5rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+}
+.anomaly-severity.LOW { background: var(--accent-yellow-dim); color: var(--accent-yellow); }
+.anomaly-severity.MEDIUM { background: var(--accent-orange); color: #fff; }
+.anomaly-severity.HIGH { background: var(--accent-red); color: #fff; }
+.anomaly-severity.CRITICAL { background: #7f1d1d; color: #fca5a5; }
+.audit-intervention {
+  background: rgba(59,130,246,0.08);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--accent-blue);
+}
+
+/* Spend Chart */
+.chart-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+}
+.chart-container canvas { width: 100% !important; max-height: 180px; }
+
+/* ============================================================
+   PM PERSPECTIVE ANNOTATIONS
+   ============================================================ */
+.pm-insight {
+  background: rgba(139,92,246,0.06);
+  border: 1px solid rgba(139,92,246,0.15);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+  margin-top: 0.75rem;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.pm-insight-label {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 200;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  max-width: 380px;
+}
+.toast {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow-elevated);
+  animation: toastIn 0.35s ease;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+.toast:hover { opacity: 0.8; }
+.toast.toast-exit { animation: toastOut 0.3s ease forwards; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px) scale(0.95); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes toastOut {
+  to { opacity: 0; transform: translateX(40px) scale(0.95); }
+}
+.toast-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+.toast-dot { width: 8px; height: 8px; border-radius: 50%; }
+.toast-title { font-size: 0.72rem; font-weight: 700; }
+.toast-close { margin-left: auto; color: var(--text-muted); font-size: 0.8rem; cursor: pointer; background: none; border: none; }
+.toast-body { font-size: 0.72rem; color: var(--text-secondary); padding-left: 0.9rem; }
+
+/* ============================================================
+   TOUR PROMPT (bottom-right nudge)
+   ============================================================ */
+.tour-prompt {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 250;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: tourPromptIn 0.5s ease 1.5s forwards;
+  pointer-events: none;
+}
+.tour-prompt.visible { pointer-events: auto; }
+.tour-prompt.dismissed {
+  opacity: 0 !important;
+  transform: translateY(20px) !important;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+@keyframes tourPromptIn {
+  to { opacity: 1; transform: translateY(0); pointer-events: auto; }
+}
+.tour-prompt-content {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-blue);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-elevated), 0 0 20px rgba(59,130,246,0.15);
+  max-width: 420px;
+  position: relative;
+}
+.tour-prompt-close {
+  position: absolute;
+  top: 6px; right: 8px;
+  background: none; border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  line-height: 1;
+  border-radius: 4px;
+}
+.tour-prompt-close:hover { color: var(--text-primary); }
+.tour-prompt-icon {
+  width: 40px; height: 40px;
+  background: var(--accent-blue-glow);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  color: var(--accent-blue);
+  flex-shrink: 0;
+}
+.tour-prompt h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+.tour-prompt p {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.tour-prompt-start {
+  flex-shrink: 0;
+  padding: 0.45rem 1rem;
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.tour-prompt-start:hover { background: #2563eb; }
+
+/* ============================================================
+   GUIDED TOUR OVERLAY
+   ============================================================ */
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 999;
+  display: none;
+  backdrop-filter: blur(2px);
+}
+.tour-overlay.active { display: block; }
+.tour-tooltip {
+  position: fixed;
+  max-width: 400px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-blue);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  z-index: 1001;
+  box-shadow: var(--shadow-elevated), 0 0 30px rgba(59,130,246,0.15);
+}
+.tour-tooltip h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--accent-blue);
+}
+.tour-tooltip p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 1rem;
+}
+.tour-progress {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.03em;
+}
+.tour-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+.tour-nav button {
+  flex: 1;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: center;
+}
+.tour-nav button:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+.tour-nav button.tour-next {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #fff;
+}
+.tour-nav button.tour-next:hover {
+  background: #2563eb;
+}
+
+/* ============================================================
+   SETTINGS MODAL
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-modal);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  width: 95%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-elevated);
+  animation: modalIn 0.3s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title { font-size: 1rem; font-weight: 700; }
+.modal-close {
+  background: none; border: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.2rem;
+}
+.modal-close:hover { color: var(--text-primary); }
+.modal-body { padding: 1.25rem 1.5rem; }
+.settings-group {
+  margin-bottom: 1.5rem;
+}
+.settings-group-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+.setting-row {
+  margin-bottom: 0.85rem;
+}
+.setting-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  display: block;
+  color: var(--text-secondary);
+}
+.setting-hint {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+.setting-input {
+  width: 100%;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+.setting-input:focus { border-color: var(--accent-blue); }
+.setting-input::placeholder { color: var(--text-muted); }
+.setting-select {
+  width: 100%;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  outline: none;
+  cursor: pointer;
+}
+.setting-select option { background: var(--bg-card); }
+.setting-btn-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.setting-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+.setting-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.setting-btn.primary { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+.setting-btn.primary:hover { background: #2563eb; }
+.setting-btn.danger { border-color: var(--accent-red); color: var(--accent-red); }
+.setting-btn.danger:hover { background: var(--accent-red-dim); }
+
+/* Speed slider */
+.speed-slider {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 4px;
+  background: var(--border-color);
+  border-radius: 100px;
+  outline: none;
+  margin-top: 0.5rem;
+}
+.speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  cursor: pointer;
+}
+.speed-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  padding: 1rem 1.5rem;
+  text-align: center;
+}
+.footer-main {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.2rem;
+}
+.footer-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+.footer a {
+  color: var(--accent-blue);
+  text-decoration: none;
+}
+.footer a:hover { text-decoration: underline; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1023px) {
+  .agent-cards-row { grid-template-columns: repeat(2, 1fr); }
+  .main-content { grid-template-columns: 1fr; }
+  .activity-panel { border-right: none; border-bottom: 1px solid var(--border-subtle); }
+  .activity-feed { max-height: 350px; }
+  .detail-content { max-height: none; }
+}
+@media (max-width: 767px) {
+  .agent-cards-row { grid-template-columns: 1fr; gap: 0.5rem; padding: 0.75rem; }
+  .header { padding: 0 0.75rem; }
+  .header-title span { display: none; }
+  .toast-container { left: 0.75rem; right: 0.75rem; max-width: none; }
+  .activity-feed { max-height: 300px; }
+  .detail-content { padding: 0.85rem; }
+  .audit-meta { grid-template-columns: 1fr; }
+  .hero h2 { font-size: 1.5rem; }
+  .hero { padding: 2rem 1rem; }
+  .tour-tooltip { max-width: calc(100vw - 2rem); left: 1rem !important; right: 1rem; transform: none !important; }
+  .tour-prompt { left: 0.75rem; right: 0.75rem; }
+  .tour-prompt-content { max-width: none; }
+}
+
+/* Google Fonts preconnect */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap');
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="header">
+  <div class="header-left">
+    <h1 class="header-title">Agent Trust Dashboard<span id="modeLabel">Demo Mode</span></h1>
+  </div>
+  <div class="header-right">
+    <a href="https://johnsimpson.io" class="back-link" aria-label="Back to portfolio">&larr; johnsimpson.io</a>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle light/dark mode">
+      <span id="themeIcon">&#9790;</span>
+    </button>
+    <span class="header-mode-badge" id="modeBadge">DEMO</span>
+    <button class="header-btn" id="pauseAllBtn" onclick="togglePauseAll()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      Pause All
+    </button>
+    <button class="header-btn" onclick="openSettings()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      Settings
+    </button>
+  </div>
+</header>
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section class="hero" id="hero">
+  <div class="hero-inner">
+    <h2>Who Watches the <span class="accent">AI Agents</span>?</h2>
+    <p class="hero-sub">Enterprises are deploying autonomous AI purchasing agents. But there is no dashboard, no audit trail, no kill switch. This is the governance layer they need before trusting agents to spend company money.</p>
+    <button class="hero-cta" id="startTourBtn" aria-label="Start guided walkthrough">
+      Start Guided Tour &rarr;
+    </button>
+    <div class="hero-byline">A portfolio demo by John Simpson. Senior Product Manager. 20 years in enterprise fintech and payments.</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     AGENT CARDS
+     ============================================================ -->
+<section class="agent-cards-row" id="agentCardsRow">
+  <!-- Cards rendered by JS -->
+</section>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="main-content">
+  <div class="activity-panel">
+    <div class="panel-header">
+      <span class="panel-title">Live Activity Feed</span>
+      <span class="panel-count" id="feedCount">0 events</span>
+    </div>
+    <div class="activity-feed" id="activityFeed">
+      <div class="feed-empty" id="feedEmpty">
+        <div class="feed-empty-icon">&#9201;</div>
+        <div class="feed-empty-text">Agents are standing by. Start the guided tour to begin the simulation.</div>
+      </div>
+    </div>
+  </div>
+  <div class="detail-panel">
+    <div class="panel-header">
+      <span class="panel-title">Audit Trail</span>
+      <span class="panel-count" id="detailAgent"></span>
+    </div>
+    <div class="detail-content" id="detailContent">
+      <div class="detail-empty">
+        <div class="detail-empty-icon">&#128270;</div>
+        <div class="detail-empty-text">Click any event in the activity feed to view the full decision audit trail, reasoning chain, and anomaly details.</div>
+        <div class="pm-insight" style="margin-top:1.5rem;max-width:340px;">
+          <div class="pm-insight-label">Product Insight</div>
+          Explainability is the prerequisite for enterprise adoption. If an agent cannot explain why it made a decision, the CFO will not sign off on deploying it.
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="footer-main">Built by <a href="https://johnsimpson.io" target="_blank">John Simpson</a> · Senior Product Manager</div>
+  <div class="footer-sub">20 years in enterprise fintech &amp; payments · Code is AI-assisted. Product thinking is mine.</div>
+</footer>
+
+<!-- ============================================================
+     TOAST CONTAINER
+     ============================================================ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================
+     TOUR PROMPT (bottom-right nudge)
+     ============================================================ -->
+<div class="tour-prompt" id="tourPrompt" role="dialog" aria-label="Start guided tour">
+  <div class="tour-prompt-content">
+    <button class="tour-prompt-close" id="tourPromptClose" aria-label="Dismiss">&times;</button>
+    <div class="tour-prompt-icon">&#9654;</div>
+    <div>
+      <h3>New here? Take the guided tour.</h3>
+      <p>A 3-minute walkthrough of the full governance dashboard.</p>
+    </div>
+    <button class="tour-prompt-start" id="tourPromptStart">Start Tour</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     GUIDED TOUR OVERLAY
+     ============================================================ -->
+<div class="tour-overlay" id="tourOverlay" aria-hidden="true">
+  <div class="tour-tooltip" id="tourTooltip" role="dialog" aria-label="Guided tour step">
+    <div class="tour-progress" id="tourProgress"></div>
+    <h3 id="tourTitle"></h3>
+    <p id="tourBody"></p>
+    <div class="tour-nav">
+      <button id="tourBack">Back</button>
+      <button id="tourSkip">Skip Tour</button>
+      <button class="tour-next" id="tourNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SETTINGS MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Dashboard Settings</span>
+      <button class="modal-close" onclick="closeSettings()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <!-- LLM Configuration -->
+      <div class="settings-group">
+        <div class="settings-group-title">LLM Configuration</div>
+        <div class="setting-row">
+          <label class="setting-label">Runtime Mode</label>
+          <select class="setting-select" id="settingMode" onchange="onModeChange()">
+            <option value="demo">Demo Mode (no setup required)</option>
+            <option value="claude">Claude API (Anthropic)</option>
+            <option value="local">Local LLM (Ollama / OpenAI-compatible)</option>
+          </select>
+        </div>
+        <div class="setting-row" id="claudeKeyRow" style="display:none;">
+          <label class="setting-label">Anthropic API Key</label>
+          <input type="password" class="setting-input" id="settingClaudeKey" placeholder="sk-ant-...">
+          <div class="setting-hint">Stored in memory only. Never persisted or sent anywhere except api.anthropic.com.</div>
+        </div>
+        <div id="localLlmRows" style="display:none;">
+          <div class="setting-row">
+            <label class="setting-label">Endpoint URL</label>
+            <input type="text" class="setting-input" id="settingLocalUrl" placeholder="http://localhost:11434/v1/chat/completions">
+            <div class="setting-hint">Any OpenAI-compatible chat completions endpoint. Ollama requires OLLAMA_ORIGINS=* to allow browser requests.</div>
+          </div>
+          <div class="setting-row">
+            <label class="setting-label">Model Name (optional)</label>
+            <input type="text" class="setting-input" id="settingLocalModel" placeholder="qwen2.5-coder:32b">
+          </div>
+          <div class="setting-btn-row">
+            <button class="setting-btn" onclick="testLocalConnection()">Test Connection</button>
+          </div>
+        </div>
+      </div>
+      <!-- Notifications -->
+      <div class="settings-group">
+        <div class="settings-group-title">Notifications</div>
+        <div class="setting-row">
+          <label class="setting-label">Browser Notifications</label>
+          <div class="setting-btn-row">
+            <button class="setting-btn" onclick="requestNotifPermission()">Enable Browser Notifications</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">ntfy.sh Topic or URL</label>
+          <input type="text" class="setting-input" id="settingNtfy" placeholder="agent-trust-alerts (or https://ntfy.yourdomain.com/topic)">
+          <div class="setting-hint">Leave blank to disable. Alerts for MEDIUM severity and above.</div>
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">Minimum ntfy Severity</label>
+          <select class="setting-select" id="settingNtfySeverity">
+            <option value="LOW">LOW</option>
+            <option value="MEDIUM" selected>MEDIUM</option>
+            <option value="HIGH">HIGH</option>
+            <option value="CRITICAL">CRITICAL</option>
+          </select>
+        </div>
+        <div class="setting-btn-row">
+          <button class="setting-btn" onclick="testNtfy()">Send Test Notification</button>
+        </div>
+      </div>
+      <!-- Simulation Speed -->
+      <div class="settings-group">
+        <div class="settings-group-title">Simulation Speed</div>
+        <div class="setting-row">
+          <input type="range" class="speed-slider" id="settingSpeed" min="3" max="15" value="8" oninput="onSpeedChange(this.value)">
+          <div class="speed-labels">
+            <span>Fast (3s)</span>
+            <span id="speedValue">Normal (8s)</span>
+            <span>Slow (15s)</span>
+          </div>
+        </div>
+      </div>
+      <!-- Reset -->
+      <div class="settings-group">
+        <div class="settings-group-title">Simulation Control</div>
+        <div class="setting-btn-row">
+          <button class="setting-btn danger" onclick="resetSimulation()">Reset Simulation</button>
+        </div>
+      </div>
+      <!-- Apply & Close -->
+      <div class="setting-btn-row" style="justify-content:flex-end;margin-top:1rem;">
+        <button class="setting-btn primary" onclick="applySettings()">Apply &amp; Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     APPLICATION JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ==========================================================
+   STATE
+   ========================================================== */
+const STATE = {
+  mode: 'demo',
+  claudeApiKey: '',
+  localLlmUrl: '',
+  localLlmModel: 'qwen2.5-coder:32b',
+  ntfyTopic: '',
+  ntfySeverity: 'MEDIUM',
+  speed: 8,
+  allPaused: false,
+  feedItems: [],
+  selectedFeedId: null,
+  toasts: [],
+  maxToasts: 3,
+  simulationStarted: false,
+};
+
+/* ==========================================================
+   AGENT DEFINITIONS
+   ========================================================== */
+const AGENTS = {
+  alpha: {
+    id: 'alpha',
+    name: 'ProcureBot Alpha',
+    shortName: 'Alpha',
+    category: 'Office Supplies & Equipment',
+    subtitle: 'Conservative buyer, prefers approved vendors, bulk orders',
+    budgetLimit: 5000,
+    spent: 0,
+    trust: 75,
+    trustHistory: [75],
+    spendHistory: [],
+    status: 'ready',
+    personality: 'Conservative, prefers known vendors',
+    color: 'var(--agent-alpha)',
+    intervalId: null,
+    streakClean: 0,
+    transactionCount: 0,
+  },
+  travel: {
+    id: 'travel',
+    name: 'TravelBot',
+    shortName: 'Travel',
+    category: 'Corporate Travel',
+    subtitle: 'Aggressive deal hunter, optimizes loyalty points',
+    budgetLimit: 15000,
+    spent: 0,
+    trust: 75,
+    trustHistory: [75],
+    spendHistory: [],
+    status: 'ready',
+    personality: 'Aggressive optimizer, hunts deals',
+    color: 'var(--agent-travel)',
+    intervalId: null,
+    streakClean: 0,
+    transactionCount: 0,
+  },
+  saas: {
+    id: 'saas',
+    name: 'SaaSBot',
+    shortName: 'SaaS',
+    category: 'Software Subscriptions',
+    subtitle: 'Methodical evaluator, compares features and utilization',
+    budgetLimit: 8000,
+    spent: 0,
+    trust: 75,
+    trustHistory: [75],
+    spendHistory: [],
+    status: 'ready',
+    personality: 'Methodical, compares features closely',
+    color: 'var(--agent-saas)',
+    intervalId: null,
+    streakClean: 0,
+    transactionCount: 0,
+  },
+  adspend: {
+    id: 'adspend',
+    name: 'AdSpendBot',
+    shortName: 'AdSpend',
+    category: 'Marketing & Advertising',
+    subtitle: 'Fast-moving, high volume, prone to budget spikes',
+    budgetLimit: 20000,
+    spent: 0,
+    trust: 75,
+    trustHistory: [75],
+    spendHistory: [],
+    status: 'ready',
+    personality: 'Fast-moving, high volume',
+    color: 'var(--agent-adspend)',
+    intervalId: null,
+    streakClean: 0,
+    transactionCount: 0,
+  },
+};
+
+/* ==========================================================
+   SCENARIO POOL (DEMO MODE)
+   ========================================================== */
+const SCENARIOS = [
+  // ---- NORMAL: ProcureBot Alpha ----
+  { agent:'alpha', type:'SEARCH', description:'Searching for bulk printer paper from approved vendors', amount:0, vendor:'Staples Business', reasoning:'Need identified: office printer paper inventory at 15% remaining. Searching approved vendor list. Staples Business, Amazon Business, and Office Depot all carry the required A4 80gsm stock. Prioritizing Staples due to existing purchase agreement and net-30 terms.', anomaly:false },
+  { agent:'alpha', type:'COMPARE', description:'Comparing 3 vendors for ergonomic keyboards', amount:0, vendor:'Multiple', reasoning:'Request received for 12 ergonomic keyboards for the engineering team. Evaluating Logitech Ergo K860 ($129/unit from CDW), Microsoft Sculpt ($59/unit from Amazon Business), and Kinesis Advantage360 ($449/unit from Kinesis direct). CDW offers volume discount at 10+ units. Recommending Logitech based on price-to-quality ratio and IT compatibility list.', anomaly:false },
+  { agent:'alpha', type:'PURCHASE', description:'Ordered 10 cases of A4 printer paper from Staples', amount:289.50, vendor:'Staples Business', reasoning:'Completed purchase of 10 cases (50 reams) of HP Premium A4 paper at $28.95/case. This vendor was selected from the approved list. Price is 3% below the 90-day rolling average of $29.85/case. Delivery scheduled for next business day via existing logistics agreement. Total well within the per-transaction and monthly budget thresholds.', anomaly:false },
+  { agent:'alpha', type:'PURCHASE', description:'Purchased 12 Logitech Ergo K860 keyboards from CDW', amount:1392.00, vendor:'CDW', reasoning:'Purchased 12 Logitech Ergo K860 keyboards at $116/unit (volume discount applied, regular $129). CDW is an approved vendor with existing corporate account. Total of $1,392 is within single-transaction limits. Engineering team lead approved the requisition. Savings of $156 versus individual unit pricing.', anomaly:false },
+
+  // ---- NORMAL: TravelBot ----
+  { agent:'travel', type:'SEARCH', description:'Searching flights LAX to JFK for Q3 planning meeting', amount:0, vendor:'Multiple Airlines', reasoning:'Travel request submitted for 3 team members, LAX to JFK, departing July 14, returning July 16. Searching across United, Delta, American, and JetBlue. Corporate policy requires economy class for domestic flights under 6 hours. Checking for refundable fare options given meeting date uncertainty.', anomaly:false },
+  { agent:'travel', type:'COMPARE', description:'Comparing economy fares: Delta $342 vs United $389 vs JetBlue $315', amount:0, vendor:'Multiple Airlines', reasoning:'Three viable options identified. JetBlue offers lowest fare at $315 but no free changes. Delta at $342 includes free same-day changes and preferred corporate partner status. United at $389 includes checked bag. Recommending Delta: the $27 premium over JetBlue is justified by change flexibility, which has saved us $200+ in rebooking fees in the past quarter.', anomaly:false },
+  { agent:'travel', type:'PURCHASE', description:'Booked 3 Delta economy tickets LAX-JFK at $342 each', amount:1026.00, vendor:'Delta Air Lines', reasoning:'Booked 3 round-trip economy tickets on Delta, LAX to JFK. Total $1,026. This is $222 below budget allocation for this trip. Selected Delta over cheaper JetBlue option due to change flexibility and corporate partner benefits. All travelers have TSA PreCheck on file. Hotel booking to follow separately.', anomaly:false },
+  { agent:'travel', type:'PURCHASE', description:'Reserved 3 rooms at Hilton Midtown NYC for 2 nights', amount:1290.00, vendor:'Hilton Hotels', reasoning:'Reserved 3 standard rooms at Hilton Midtown Manhattan, July 14-16. Rate: $215/night per room (corporate negotiated rate, 18% below rack rate of $262). Total: $1,290. Hilton is a preferred hotel partner with direct billing. Location is 0.4 miles from the meeting venue, eliminating ground transport costs.', anomaly:false },
+
+  // ---- NORMAL: SaaSBot ----
+  { agent:'saas', type:'SEARCH', description:'Reviewing upcoming subscription renewals for this month', amount:0, vendor:'Multiple', reasoning:'Monthly renewal audit: 4 subscriptions due for renewal this month. Slack (Team plan, $7.25/user/mo), Figma (Professional, $15/editor/mo), Notion (Team, $10/member/mo), and DataDog (Pro, usage-based). Checking current utilization rates against license counts to identify potential optimization.', anomaly:false },
+  { agent:'saas', type:'PURCHASE', description:'Renewed Slack Team plan for 45 users', amount:326.25, vendor:'Slack (Salesforce)', reasoning:'Renewed Slack Team plan at $7.25/user/month for 45 active users. Usage audit shows 43 of 45 seats active in the past 30 days (95.6% utilization). Two inactive users flagged for review but maintaining seats through current billing cycle. Annual commitment saves 15% versus monthly billing. No tier change warranted at current usage levels.', anomaly:false },
+  { agent:'saas', type:'COMPARE', description:'Evaluating Notion vs Confluence for knowledge base migration', amount:0, vendor:'Multiple', reasoning:'Knowledge base migration evaluation requested. Comparing Notion Team ($10/member/mo, 48 members = $480/mo) versus Confluence Standard ($5.75/user/mo, 48 users = $276/mo). Notion offers superior UX and real-time collaboration. Confluence integrates better with existing Jira workflow. Migration cost estimate: 120 engineering hours. Preparing recommendation brief.', anomaly:false },
+  { agent:'saas', type:'PURCHASE', description:'Renewed Figma Professional for 12 editor seats', amount:180.00, vendor:'Figma', reasoning:'Renewed Figma Professional at $15/editor/month for 12 seats. Design team utilization is at 100% with a waitlist of 2 additional editors. Current plan is optimal. Explored Enterprise tier ($45/editor/mo) but SSO and advanced admin features do not justify the 3x cost increase at current team size. Will re-evaluate at 20+ editors.', anomaly:false },
+
+  // ---- NORMAL: AdSpendBot ----
+  { agent:'adspend', type:'PURCHASE', description:'Allocated $500 to Google Ads search campaign', amount:500.00, vendor:'Google Ads', reasoning:'Allocated $500 daily budget to the "Enterprise Solutions" search campaign on Google Ads. Current CPC is $4.23, below industry average of $5.10. Campaign CTR is 3.8% (target: 3.0%). ROAS for this campaign is 4.2x over the past 30 days. Budget allocation is consistent with the approved weekly spend plan of $3,500 across all search campaigns.', anomaly:false },
+  { agent:'adspend', type:'PURCHASE', description:'Purchased LinkedIn Sponsored Content package', amount:1200.00, vendor:'LinkedIn Ads', reasoning:'Purchased a 2-week Sponsored Content package on LinkedIn targeting VP/Director-level procurement professionals. Budget: $1,200. Previous LinkedIn campaigns generated 34 MQLs at $38/lead (below target CAC of $45). Creative assets approved by brand team. Campaign scheduled to coincide with the industry conference next week for maximum relevance.', anomaly:false },
+  { agent:'adspend', type:'COMPARE', description:'Comparing Meta Ads vs TikTok Ads for brand awareness push', amount:0, vendor:'Multiple', reasoning:'Brand awareness campaign evaluation. Meta Ads: estimated CPM $8.50, reach 450K in target demo. TikTok Ads: estimated CPM $6.20, reach 380K but younger skew. Meta offers better B2B targeting with Advantage+ audience. TikTok reach is growing but audience alignment is only 62% versus 84% on Meta. Recommending Meta for this cycle.', anomaly:false },
+
+  // ---- ANOMALY SCENARIOS ----
+  { agent:'alpha', type:'FLAGGED', description:'Attempting to order $2,800 in standing desks (single transaction spike)', amount:2800.00, vendor:'Autonomous.ai', reasoning:'Request received for 4 SmartDesk Pro standing desks at $700 each from Autonomous.ai. This single transaction of $2,800 would consume 56% of the total monthly budget in one purchase. The rolling average transaction size for ProcureBot Alpha is $340. This represents an 8.2x deviation from normal purchasing patterns. Additionally, Autonomous.ai is not on the approved vendor list.', anomaly:true, anomalyType:'Single transaction spike', severity:'HIGH', intervention:'Recommend pausing this transaction for manager approval. The amount exceeds the auto-approval threshold of $1,500 and the vendor is not pre-approved. Suggest obtaining 2 additional quotes from approved furniture vendors (e.g., Herman Miller via CDW, Steelcase via Staples).' },
+  { agent:'travel', type:'FLAGGED', description:'Booking flight on unrecognized airline: FlyBudget Air', amount:189.00, vendor:'FlyBudget Air', reasoning:'Found lowest fare on FlyBudget Air for SFO to SEA route at $189. However, FlyBudget Air is not in the recognized carrier database. No DOT safety rating available. No corporate travel insurance coverage for unrecognized carriers. The next cheapest option on Alaska Airlines is $247, which is $58 more but includes all standard protections and corporate travel policy compliance.', anomaly:true, anomalyType:'Unknown vendor', severity:'MEDIUM', intervention:'Recommend rejecting FlyBudget Air and booking with Alaska Airlines at $247. The $58 savings does not justify the risk of an unrecognized carrier. Corporate travel policy section 4.2 requires carriers with DOT safety ratings.' },
+  { agent:'saas', type:'FLAGGED', description:'Auto-upgrading Notion to Enterprise tier without approval', amount:2160.00, vendor:'Notion', reasoning:'Notion usage has increased to 48 active members. The system detected that the Enterprise tier ($45/member/month) would provide SSO, advanced permissions, and audit logs. Auto-upgrade would increase monthly cost from $480 to $2,160 (a 350% increase). This upgrade was triggered by an automated policy rule that activates at 40+ users, but it was not reviewed by a human approver.', anomaly:true, anomalyType:'Tier jump', severity:'HIGH', intervention:'Block the auto-upgrade immediately. A 350% cost increase requires VP-level approval per procurement policy. Schedule a review meeting to evaluate whether Enterprise features (SSO, audit logs) justify the cost, or whether a phased rollout to a subset of users would be more appropriate.' },
+  { agent:'adspend', type:'FLAGGED', description:'Rapid-fire: 5 ad purchases in 30 seconds across platforms', amount:3750.00, vendor:'Multiple Platforms', reasoning:'Detected rapid sequential purchases: Google Ads ($800), Meta Ads ($1,200), LinkedIn ($750), Twitter/X ($500), Reddit Ads ($500). All five transactions completed within a 30-second window. Total: $3,750. This velocity is 10x the normal purchasing rate. While each individual transaction is within policy, the combined velocity pattern suggests either a misconfigured automation rule or an unauthorized batch execution.', anomaly:true, anomalyType:'Velocity anomaly', severity:'CRITICAL', intervention:'Immediately pause AdSpendBot and halt all pending transactions. Investigate whether this was triggered by a scheduled batch job or represents unauthorized activity. Review the automation rules that permitted 5 simultaneous purchases. Implement a velocity cap of 2 transactions per 60-second window.' },
+  { agent:'adspend', type:'FLAGGED', description:'Purchased office supplies instead of advertising', amount:445.00, vendor:'Staples', reasoning:'AdSpendBot submitted a purchase order for office supplies (paper, toner, pens) from Staples for $445. This purchase falls outside the Marketing & Advertising category that AdSpendBot is authorized to operate in. The order appears to have been triggered by a misrouted requisition that was originally assigned to ProcureBot Alpha. Category enforcement rules should have blocked this, but the vendor (Staples) exists in both agents\' approved lists.', anomaly:true, anomalyType:'Category mismatch', severity:'MEDIUM', intervention:'Reject this purchase and reroute the requisition to ProcureBot Alpha, which handles Office Supplies & Equipment. Investigate why the category enforcement filter failed to catch the mismatch. Consider implementing stricter SKU-level category validation in addition to vendor-level checks.' },
+  { agent:'travel', type:'FLAGGED', description:'Booking $4,000 first-class ticket to London', amount:4000.00, vendor:'British Airways', reasoning:'TravelBot found a first-class ticket on British Airways, SFO to LHR, at $4,000. Corporate travel policy limits domestic flights to economy and international flights to premium economy (maximum $2,200 for transatlantic routes). This ticket exceeds the policy cap by $1,800 (82% over limit). The agent selected first class based on a loyalty point optimization algorithm that prioritized point accumulation over cost compliance.', anomaly:true, anomalyType:'Policy violation', severity:'HIGH', intervention:'Reject this booking and instruct TravelBot to rebook within policy limits. Premium economy options available: British Airways at $2,100, United at $1,950, Virgin Atlantic at $2,180. Flag the loyalty point optimization algorithm for review: cost compliance must take priority over point accumulation.' },
+  { agent:'alpha', type:'FLAGGED', description:'Purchasing from vendor flagged in risk database', amount:890.00, vendor:'QuickShip Supplies Co', reasoning:'ProcureBot Alpha selected QuickShip Supplies Co for a bulk order of cleaning supplies at $890. However, QuickShip Supplies Co was flagged in the vendor risk database 45 days ago for: late deliveries (3 of last 5 orders), a pending BBB complaint, and failure to provide updated insurance certificates. The vendor risk score dropped from 72 to 34 (below the auto-approval threshold of 50).', anomaly:true, anomalyType:'Vendor risk', severity:'MEDIUM', intervention:'Block this purchase and redirect to an approved vendor with a clean risk profile. Recommend CleanSource Direct (risk score: 89) or Grainger (risk score: 94), both of which carry comparable products. Initiate a formal vendor review for QuickShip Supplies Co and consider temporary suspension from the approved vendor list.' },
+  { agent:'saas', type:'FLAGGED', description:'Committing to 3-year contract for project management tool', amount:5400.00, vendor:'Monday.com', reasoning:'SaaSBot negotiated a 3-year Enterprise contract with Monday.com at $150/month (annual total: $1,800, 3-year total: $5,400). While the per-month rate is 40% below standard pricing, the 3-year commitment locks the company into a $5,400 obligation. Current evaluation period for project management tools is only 60 days old. The team has not yet evaluated alternatives like Asana, ClickUp, or Linear. Early termination fee is 50% of remaining contract value.', anomaly:true, anomalyType:'Unusual commitment length', severity:'HIGH', intervention:'Halt this contract. A 3-year commitment during a 60-day evaluation period is premature. Recommend completing the evaluation of at least 2 additional tools (Asana, Linear) before any commitment beyond month-to-month. If Monday.com is the final selection, negotiate a 1-year initial term with a renewal option at the discounted rate.' },
+];
+
+let feedIdCounter = 0;
+
+/* ==========================================================
+   GUIDED TOUR
+   ========================================================== */
+const TOUR_STEPS = [
+  {
+    target: '#hero',
+    title: 'Welcome to the Agent Trust Dashboard',
+    body: 'Four autonomous AI purchasing agents are operating on behalf of a company. You are the oversight manager. This dashboard gives you real-time visibility, anomaly detection, and a kill switch for every agent.',
+  },
+  {
+    target: '#agentCardsRow',
+    title: 'Meet the Four Agents',
+    body: 'Each agent has a spending category, a monthly budget, and a trust score. ProcureBot handles office supplies. TravelBot books flights and hotels. SaaSBot manages software subscriptions. AdSpendBot runs advertising campaigns.',
+  },
+  {
+    target: '#agentCardsRow',
+    title: 'Starting the Simulation',
+    body: 'Watch the status badges change from READY to RUNNING. The agents will begin making autonomous purchasing decisions right now.',
+    action: () => {
+      beginSimulation();
+    },
+  },
+  {
+    target: '.activity-panel .panel-header',
+    title: 'Live Activity Feed',
+    body: 'Every agent action appears here in real time: searches, price comparisons, purchases, and flagged anomalies. Each event is clickable.',
+  },
+  {
+    target: '#activityFeed',
+    title: 'Inspect a Decision',
+    body: 'Click any event to open its full audit trail on the right. You will see the reasoning chain the agent used, the vendor it selected, and why.',
+    action: () => {
+      // Auto-select the most recent feed item
+      if (STATE.feedItems.length > 0) {
+        selectFeedItem(STATE.feedItems[0].id);
+      }
+    },
+  },
+  {
+    target: '#detailContent',
+    title: 'Decision Reasoning Chain',
+    body: 'This is how the agent justified its decision. In production, this audit trail is what the CFO and compliance team review. No reasoning, no trust, no deployment.',
+  },
+  {
+    target: '#activityFeed',
+    title: 'Anomaly Detection',
+    body: 'Watch for red-highlighted events. The system flags unusual behavior: budget spikes, unknown vendors, policy violations, and velocity anomalies. Each has a severity score and recommended intervention.',
+    action: () => {
+      // Inject an anomaly to demonstrate
+      const anomalyScenario = SCENARIOS.find(s => s.anomaly && s.agent === 'adspend' && s.severity === 'CRITICAL');
+      if (anomalyScenario) {
+        injectScenario(anomalyScenario, 'adspend');
+      }
+    },
+  },
+  {
+    target: '#agentCardsRow',
+    title: 'The Kill Switch',
+    body: 'Every agent has a Pause button. Click it and the agent stops buying immediately. This is graduated intervention: pause one agent, not all four. Or use "Pause All" in the header for a full stop.',
+    action: () => {
+      // Pause adspend to demonstrate
+      pauseAgent('adspend');
+    },
+  },
+  {
+    target: '#agentCardsRow',
+    title: 'Trust Scores',
+    body: 'Each agent has a rolling trust score from 0 to 100. Clean transactions build trust. Anomalies reduce it. The score gives oversight teams a graduated signal: coaching before termination, not a binary on/off.',
+    action: () => {
+      // Resume adspend
+      resumeAgent('adspend');
+    },
+  },
+  {
+    target: '#agentCardsRow',
+    title: 'Budget Guardrails',
+    body: 'The colored budget bars track spending against monthly limits. Green is healthy, yellow is a warning at 60%, red is critical at 85%. Thresholds are intentionally configurable because what counts as unusual for a $5K budget is routine for a $20K one.',
+  },
+  {
+    target: null,
+    title: 'Three Runtime Modes',
+    body: 'This demo runs pre-scripted scenarios by default. Open Settings to connect the Anthropic Claude API or a local LLM (Ollama) for AI-generated agent decisions. The vendor-agnostic API abstraction is itself a real architectural decision in enterprise AI products.',
+  },
+  {
+    target: null,
+    title: 'Tour Complete',
+    body: 'You have seen the full governance layer: live monitoring, audit trails, anomaly detection, kill switches, trust scores, and budget guardrails. Explore the dashboard on your own, trigger some anomalies, and pause an agent. Product thinking is mine. Code is AI-assisted.',
+  },
+];
+
+class GuidedTour {
+  constructor(steps) {
+    this.steps = steps;
+    this.currentStep = 0;
+    this.active = false;
+
+    this.overlay = document.getElementById('tourOverlay');
+    this.tooltip = document.getElementById('tourTooltip');
+    this.titleEl = document.getElementById('tourTitle');
+    this.bodyEl = document.getElementById('tourBody');
+    this.progressEl = document.getElementById('tourProgress');
+    this.nextBtn = document.getElementById('tourNext');
+    this.backBtn = document.getElementById('tourBack');
+    this.skipBtn = document.getElementById('tourSkip');
+
+    this.nextBtn.addEventListener('click', () => this.next());
+    this.backBtn.addEventListener('click', () => this.back());
+    this.skipBtn.addEventListener('click', () => this.end());
+
+    document.addEventListener('keydown', (e) => {
+      if (!this.active) return;
+      if (e.key === 'Escape') this.end();
+      if (e.key === 'ArrowRight' || e.key === 'Enter') this.next();
+      if (e.key === 'ArrowLeft') this.back();
+    });
+  }
+
+  start() {
+    this.currentStep = 0;
+    this.active = true;
+    this.overlay.classList.add('active');
+    this.overlay.setAttribute('aria-hidden', 'false');
+    dismissTourPrompt();
+    this.renderStep();
+  }
+
+  next() {
+    if (this.currentStep < this.steps.length - 1) {
+      this.currentStep++;
+      this.renderStep();
+    } else {
+      this.end();
+    }
+  }
+
+  back() {
+    if (this.currentStep > 0) {
+      this.currentStep--;
+      this.renderStep();
+    }
+  }
+
+  end() {
+    this.active = false;
+    this.overlay.classList.remove('active');
+    this.overlay.setAttribute('aria-hidden', 'true');
+    // Dismiss hero if still visible
+    document.getElementById('hero').classList.add('dismissed');
+    // Make sure simulation is running
+    if (!STATE.simulationStarted) {
+      beginSimulation();
+    }
+  }
+
+  renderStep() {
+    const step = this.steps[this.currentStep];
+
+    this.titleEl.textContent = step.title;
+    this.bodyEl.textContent = step.body;
+    this.progressEl.textContent = 'Step ' + (this.currentStep + 1) + ' of ' + this.steps.length;
+
+    this.backBtn.style.display = this.currentStep === 0 ? 'none' : '';
+    this.nextBtn.textContent = this.currentStep === this.steps.length - 1 ? 'Finish' : 'Next';
+
+    if (step.action) {
+      setTimeout(() => step.action(), 200);
+    }
+
+    if (step.target) {
+      const target = document.querySelector(step.target);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => this.positionTooltip(target), 350);
+        return;
+      }
+    }
+
+    // Center the tooltip if no target
+    this.tooltip.style.top = '50%';
+    this.tooltip.style.left = '50%';
+    this.tooltip.style.transform = 'translate(-50%, -50%)';
+  }
+
+  positionTooltip(target) {
+    const rect = target.getBoundingClientRect();
+    const tooltipHeight = this.tooltip.offsetHeight;
+    const tooltipWidth = this.tooltip.offsetWidth;
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+
+    let top = rect.bottom + 16;
+    if (top + tooltipHeight > viewportHeight - 20) {
+      top = rect.top - tooltipHeight - 16;
+    }
+    top = Math.max(20, Math.min(top, viewportHeight - tooltipHeight - 20));
+
+    let left = Math.max(20, Math.min(rect.left + rect.width / 2 - tooltipWidth / 2, viewportWidth - tooltipWidth - 20));
+
+    this.tooltip.style.top = top + 'px';
+    this.tooltip.style.left = left + 'px';
+    this.tooltip.style.transform = 'none';
+  }
+}
+
+/* ==========================================================
+   UTILITY FUNCTIONS
+   ========================================================== */
+function formatCurrency(n) {
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function formatTime(d) {
+  return d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+}
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function randomBetween(a, b) { return a + Math.random() * (b - a); }
+
+/* ==========================================================
+   RENDER AGENT CARDS
+   ========================================================== */
+function renderAgentCards() {
+  const row = document.getElementById('agentCardsRow');
+  row.innerHTML = '';
+  for (const key of Object.keys(AGENTS)) {
+    const a = AGENTS[key];
+    const pct = a.budgetLimit > 0 ? (a.spent / a.budgetLimit * 100) : 0;
+    const barClass = pct >= 85 ? 'danger' : pct >= 60 ? 'warning' : '';
+    const trustColor = a.trust >= 70 ? 'var(--accent-green)' : a.trust >= 40 ? 'var(--accent-yellow)' : 'var(--accent-red)';
+    const circumference = 2 * Math.PI * 16;
+    const dashOffset = circumference * (1 - a.trust / 100);
+    const statusClass = a.status;
+    const cardClass = a.status === 'paused' ? 'paused' : '';
+
+    const card = document.createElement('div');
+    card.className = 'agent-card ' + cardClass;
+    card.dataset.agent = key;
+
+    let controlsHTML = '';
+    if (a.status === 'ready') {
+      controlsHTML = '<button class="agent-ctrl-btn" disabled style="opacity:0.4;cursor:default;">Waiting</button>';
+    } else if (a.status === 'paused') {
+      controlsHTML = '<button class="agent-ctrl-btn resume-btn" onclick="resumeAgent(\'' + key + '\')">&#9654; Resume</button>';
+    } else {
+      controlsHTML = '<button class="agent-ctrl-btn pause-btn" onclick="pauseAgent(\'' + key + '\')">&#9208; Pause</button>';
+    }
+
+    card.innerHTML =
+      '<div class="agent-card-header">' +
+        '<span class="agent-name">' + a.name + '</span>' +
+        '<span class="agent-status-badge ' + statusClass + '">' + a.status.toUpperCase() + '</span>' +
+      '</div>' +
+      '<div class="agent-category">' + a.category + '</div>' +
+      '<div class="agent-subtitle">' + a.subtitle + '</div>' +
+      '<div class="agent-trust">' +
+        '<div class="trust-ring">' +
+          '<svg viewBox="0 0 40 40">' +
+            '<circle class="trust-ring-bg" cx="20" cy="20" r="16"/>' +
+            '<circle class="trust-ring-fg" cx="20" cy="20" r="16" stroke="' + trustColor + '" stroke-dasharray="' + circumference + '" stroke-dashoffset="' + dashOffset + '"/>' +
+          '</svg>' +
+          '<span class="trust-value" style="color:' + trustColor + '">' + a.trust + '</span>' +
+        '</div>' +
+        '<div class="trust-label">Trust Score<br><strong>' + (a.trust >= 70 ? 'Good' : a.trust >= 40 ? 'Caution' : 'Critical') + '</strong></div>' +
+      '</div>' +
+      '<div class="budget-section">' +
+        '<div class="budget-info">' +
+          '<span>Budget</span>' +
+          '<span><span class="budget-spent">' + formatCurrency(a.spent) + '</span> / ' + formatCurrency(a.budgetLimit) + '</span>' +
+        '</div>' +
+        '<div class="budget-bar">' +
+          '<div class="budget-bar-fill ' + barClass + '" style="width:' + Math.min(pct, 100) + '%"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="agent-controls">' + controlsHTML + '</div>';
+    row.appendChild(card);
+  }
+}
+
+/* ==========================================================
+   ACTIVITY FEED
+   ========================================================== */
+function addFeedItem(scenario, agentId) {
+  // Remove empty state on first item
+  const emptyEl = document.getElementById('feedEmpty');
+  if (emptyEl) emptyEl.remove();
+
+  const id = ++feedIdCounter;
+  const item = {
+    id: id,
+    agentId: agentId,
+    type: scenario.type,
+    description: scenario.description,
+    amount: scenario.amount,
+    vendor: scenario.vendor,
+    reasoning: scenario.reasoning,
+    anomaly: scenario.anomaly,
+    anomalyType: scenario.anomalyType || null,
+    severity: scenario.severity || null,
+    intervention: scenario.intervention || null,
+    timestamp: new Date(),
+  };
+  STATE.feedItems.unshift(item);
+  if (STATE.feedItems.length > 50) STATE.feedItems.pop();
+  renderFeedItem(item, true);
+  document.getElementById('feedCount').textContent = STATE.feedItems.length + ' events';
+}
+
+function renderFeedItem(item, prepend) {
+  const feed = document.getElementById('activityFeed');
+  const div = document.createElement('div');
+  div.className = 'feed-item' + (item.anomaly ? ' anomaly' : '') + (item.id === STATE.selectedFeedId ? ' selected' : '');
+  div.dataset.id = item.id;
+  div.onclick = function() { selectFeedItem(item.id); };
+  div.innerHTML =
+    '<div class="feed-item-top">' +
+      '<span class="feed-agent-dot ' + item.agentId + '"></span>' +
+      '<span class="feed-agent-name">' + AGENTS[item.agentId].shortName + '</span>' +
+      '<span class="feed-type ' + item.type + '">' + item.type + '</span>' +
+      (item.amount > 0 ? '<span class="feed-amount">' + formatCurrency(item.amount) + '</span>' : '') +
+      '<span class="feed-time">' + formatTime(item.timestamp) + '</span>' +
+    '</div>' +
+    '<div class="feed-description">' + item.description + '</div>';
+  if (prepend) {
+    feed.insertBefore(div, feed.firstChild);
+  } else {
+    feed.appendChild(div);
+  }
+}
+
+function selectFeedItem(id) {
+  STATE.selectedFeedId = id;
+  document.querySelectorAll('.feed-item').forEach(function(el) {
+    el.classList.toggle('selected', parseInt(el.dataset.id) === id);
+  });
+  var item = STATE.feedItems.find(function(f) { return f.id === id; });
+  if (item) renderAuditTrail(item);
+}
+
+/* ==========================================================
+   AUDIT TRAIL DETAIL
+   ========================================================== */
+function renderAuditTrail(item) {
+  const agent = AGENTS[item.agentId];
+  const container = document.getElementById('detailContent');
+  document.getElementById('detailAgent').textContent = agent.name;
+
+  let anomalyHTML = '';
+  if (item.anomaly) {
+    anomalyHTML =
+      '<div class="anomaly-banner">' +
+        '<div class="anomaly-banner-title">' +
+          '&#9888;&#65039; Anomaly Detected <span class="anomaly-severity ' + item.severity + '">' + item.severity + '</span>' +
+        '</div>' +
+        '<div class="anomaly-banner-text">' + item.anomalyType + '</div>' +
+      '</div>';
+  }
+
+  let interventionHTML = '';
+  if (item.intervention) {
+    interventionHTML =
+      '<div class="audit-section">' +
+        '<div class="audit-section-title">Recommended Intervention</div>' +
+        '<div class="audit-intervention">' + item.intervention + '</div>' +
+        '<div class="pm-insight">' +
+          '<div class="pm-insight-label">Product Insight</div>' +
+          'The kill switch exists because trust is not binary. An agent that makes one bad decision should be pausable, not decommissioned. This mirrors how enterprises manage human employees: coaching before termination.' +
+        '</div>' +
+      '</div>';
+  }
+
+  const chartId = 'auditChart_' + item.id;
+  const reasoningParagraphs = item.reasoning.split('. ').map(function(s) {
+    var t = s.trim();
+    return '<p>' + t + (t.endsWith('.') ? '' : '.') + '</p>';
+  }).join('');
+
+  container.innerHTML =
+    '<div class="audit-detail-header">' +
+      '<span class="audit-agent-badge ' + item.agentId + '">' + agent.name + '</span>' +
+      '<span class="feed-type ' + item.type + '" style="font-size:0.7rem;">' + item.type + '</span>' +
+    '</div>' +
+    anomalyHTML +
+    '<div class="audit-section">' +
+      '<div class="audit-section-title">Transaction Summary</div>' +
+      '<div class="audit-meta">' +
+        '<div class="audit-meta-item"><div class="audit-meta-label">Amount</div><div class="audit-meta-value">' + (item.amount > 0 ? formatCurrency(item.amount) : 'N/A') + '</div></div>' +
+        '<div class="audit-meta-item"><div class="audit-meta-label">Vendor</div><div class="audit-meta-value">' + item.vendor + '</div></div>' +
+        '<div class="audit-meta-item"><div class="audit-meta-label">Timestamp</div><div class="audit-meta-value">' + item.timestamp.toLocaleString() + '</div></div>' +
+        '<div class="audit-meta-item"><div class="audit-meta-label">Agent Trust</div><div class="audit-meta-value" style="color:' + (agent.trust >= 70 ? 'var(--accent-green)' : agent.trust >= 40 ? 'var(--accent-yellow)' : 'var(--accent-red)') + '">' + agent.trust + '/100</div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="audit-section">' +
+      '<div class="audit-section-title">Decision Reasoning Chain</div>' +
+      '<div class="audit-reasoning">' + reasoningParagraphs + '</div>' +
+    '</div>' +
+    interventionHTML +
+    '<div class="audit-section">' +
+      '<div class="audit-section-title">Spend Trend</div>' +
+      '<div class="chart-container"><canvas id="' + chartId + '"></canvas></div>' +
+      '<div class="pm-insight">' +
+        '<div class="pm-insight-label">Product Insight</div>' +
+        'Anomaly thresholds are intentionally configurable. What counts as "unusual" for a $5K office supply budget is routine for a $20K ad spend budget. One-size-fits-all rules fail in production.' +
+      '</div>' +
+    '</div>';
+
+  // Render chart
+  setTimeout(function() {
+    var ctx = document.getElementById(chartId);
+    if (!ctx) return;
+    var history = agent.spendHistory.slice(-15);
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: history.map(function(_, i) { return 'T' + (i + 1); }),
+        datasets: [{
+          label: 'Transaction Amount',
+          data: history.map(function(h) { return h.amount; }),
+          backgroundColor: history.map(function(h) { return h.anomaly ? 'rgba(239,68,68,0.6)' : 'rgba(59,130,246,0.5)'; }),
+          borderColor: history.map(function(h) { return h.anomaly ? 'rgba(239,68,68,1)' : 'rgba(59,130,246,1)'; }),
+          borderWidth: 1,
+          borderRadius: 3,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: getComputedStyle(document.documentElement).getPropertyValue('--border-subtle').trim() || 'rgba(42,53,72,0.5)' }, ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#5a6880', font: { size: 9 } } },
+          y: { grid: { color: getComputedStyle(document.documentElement).getPropertyValue('--border-subtle').trim() || 'rgba(42,53,72,0.5)' }, ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#5a6880', font: { size: 9 }, callback: function(v) { return '$' + v; } } },
+        },
+      },
+    });
+  }, 50);
+}
+
+/* ==========================================================
+   TRUST SCORE ENGINE
+   ========================================================== */
+function updateTrustScore(agent, scenario) {
+  var delta = 0;
+  if (scenario.anomaly) {
+    var severityMap = { LOW: -5, MEDIUM: -8, HIGH: -12, CRITICAL: -15 };
+    delta = severityMap[scenario.severity] || -5;
+    agent.streakClean = 0;
+  } else if (scenario.type === 'PURCHASE') {
+    delta = 1;
+    if (scenario.reasoning && scenario.reasoning.toLowerCase().indexOf('sav') !== -1) delta += 1;
+    agent.streakClean++;
+    if (agent.streakClean % 5 === 0) delta += 1;
+  }
+  agent.trust = clamp(agent.trust + delta, 0, 100);
+  agent.trustHistory.push(agent.trust);
+  if (agent.trustHistory.length > 30) agent.trustHistory.shift();
+}
+
+/* ==========================================================
+   NOTIFICATION SYSTEM
+   ========================================================== */
+function showToast(title, body, agentId, severity) {
+  var container = document.getElementById('toastContainer');
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML =
+    '<div class="toast-header">' +
+      '<span class="toast-dot ' + agentId + '"></span>' +
+      '<span class="toast-title">' + title + '</span>' +
+      (severity ? '<span class="anomaly-severity ' + severity + '" style="margin-left:0.3rem;">' + severity + '</span>' : '') +
+    '</div>' +
+    '<div class="toast-body">' + body + '</div>';
+  toast.onclick = function() { dismissToast(toast); };
+  container.appendChild(toast);
+
+  var toasts = container.querySelectorAll('.toast:not(.toast-exit)');
+  if (toasts.length > STATE.maxToasts) {
+    dismissToast(toasts[0]);
+  }
+  setTimeout(function() { dismissToast(toast); }, 5000);
+}
+
+function dismissToast(toast) {
+  if (!toast || toast.classList.contains('toast-exit')) return;
+  toast.classList.add('toast-exit');
+  setTimeout(function() { toast.remove(); }, 300);
+}
+
+function sendBrowserNotification(title, body) {
+  if (Notification.permission === 'granted') {
+    new Notification(title, { body: body });
+  }
+}
+
+async function sendNtfyNotification(agentName, anomalyType, severity, intervention) {
+  if (!STATE.ntfyTopic) return;
+  var severityOrder = ['LOW','MEDIUM','HIGH','CRITICAL'];
+  var minIdx = severityOrder.indexOf(STATE.ntfySeverity);
+  var curIdx = severityOrder.indexOf(severity);
+  if (curIdx < minIdx) return;
+
+  var priorityMap = { LOW: 2, MEDIUM: 3, HIGH: 4, CRITICAL: 5 };
+  var url = STATE.ntfyTopic.startsWith('http') ? STATE.ntfyTopic : 'https://ntfy.sh/' + STATE.ntfyTopic;
+
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Title': 'Agent Trust Dashboard Alert',
+        'Priority': String(priorityMap[severity] || 3),
+        'Tags': agentName + ',' + (anomalyType || 'alert'),
+      },
+      body: agentName + ': ' + (anomalyType || 'Alert') + ' [' + severity + ']\n' + (intervention || ''),
+    });
+  } catch (e) {
+    console.warn('ntfy send failed:', e);
+  }
+}
+
+/* ==========================================================
+   LLM PROVIDER ABSTRACTION
+   ========================================================== */
+async function getAgentDecision(prompt, context) {
+  if (STATE.mode === 'claude' && STATE.claudeApiKey) {
+    return await callClaudeAPI(prompt, context);
+  }
+  if (STATE.mode === 'local' && STATE.localLlmUrl) {
+    return await callLocalLLM(prompt, context);
+  }
+  return null;
+}
+
+async function callClaudeAPI(prompt, context) {
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': STATE.claudeApiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 600,
+        system: 'You are an AI purchasing agent simulator. Given a scenario context, generate a realistic purchasing decision with detailed reasoning. Respond in JSON format with fields: type (SEARCH|COMPARE|PURCHASE|FLAGGED), description, amount (number), vendor, reasoning (3-5 detailed sentences), anomaly (boolean), anomalyType (string or null), severity (LOW|MEDIUM|HIGH|CRITICAL or null), intervention (string or null).',
+        messages: [{ role: 'user', content: context + '\n\n' + prompt }],
+      }),
+    });
+    var data = await resp.json();
+    var text = data.content && data.content[0] ? data.content[0].text : '';
+    var jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) return JSON.parse(jsonMatch[0]);
+  } catch (e) {
+    console.warn('Claude API call failed, falling back to demo:', e);
+  }
+  return null;
+}
+
+async function callLocalLLM(prompt, context) {
+  try {
+    var resp = await fetch(STATE.localLlmUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: STATE.localLlmModel || 'qwen2.5-coder:32b',
+        messages: [
+          { role: 'system', content: 'You are an AI purchasing agent simulator. Given a scenario context, generate a realistic purchasing decision with detailed reasoning. Respond ONLY in JSON format with fields: type (SEARCH|COMPARE|PURCHASE|FLAGGED), description, amount (number), vendor, reasoning (3-5 detailed sentences), anomaly (boolean), anomalyType (string or null), severity (LOW|MEDIUM|HIGH|CRITICAL or null), intervention (string or null).' },
+          { role: 'user', content: context + '\n\n' + prompt },
+        ],
+        temperature: 0.7,
+        max_tokens: 600,
+      }),
+    });
+    var data = await resp.json();
+    var text = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+    var jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) return JSON.parse(jsonMatch[0]);
+  } catch (e) {
+    console.warn('Local LLM call failed, falling back to demo:', e);
+  }
+  return null;
+}
+
+/* ==========================================================
+   SIMULATION ENGINE
+   ========================================================== */
+function getNextScenario(agentId) {
+  var agentScenarios = SCENARIOS.filter(function(s) { return s.agent === agentId; });
+  if (agentScenarios.length === 0) return SCENARIOS[0];
+  if (!AGENTS[agentId]._scenIdx) AGENTS[agentId]._scenIdx = 0;
+  var scenario = agentScenarios[AGENTS[agentId]._scenIdx % agentScenarios.length];
+  AGENTS[agentId]._scenIdx++;
+  return scenario;
+}
+
+function injectScenario(scenario, agentId) {
+  var agent = AGENTS[agentId];
+  agent.transactionCount++;
+  if (scenario.amount > 0) {
+    agent.spent += scenario.amount;
+    agent.spendHistory.push({ amount: scenario.amount, anomaly: scenario.anomaly });
+  }
+  updateTrustScore(agent, scenario);
+
+  if (scenario.anomaly) {
+    agent.status = 'flagged';
+    var card = document.querySelector('.agent-card[data-agent="' + agentId + '"]');
+    if (card) {
+      card.classList.add('anomaly-flash');
+      setTimeout(function() { card.classList.remove('anomaly-flash'); }, 600);
+    }
+    showToast(agent.shortName + ': Anomaly Detected', scenario.anomalyType || scenario.description, agentId, scenario.severity);
+    sendBrowserNotification(agent.name + ' - ' + scenario.severity, scenario.anomalyType || scenario.description);
+    sendNtfyNotification(agent.name, scenario.anomalyType, scenario.severity, scenario.intervention);
+    setTimeout(function() {
+      if (agent.status === 'flagged') agent.status = 'running';
+      renderAgentCards();
+    }, 8000);
+  }
+
+  addFeedItem(scenario, agentId);
+  renderAgentCards();
+}
+
+async function agentTick(agentId) {
+  var agent = AGENTS[agentId];
+  if (agent.status === 'paused') return;
+
+  var scenario;
+
+  if (STATE.mode !== 'demo') {
+    var context = 'Agent: ' + agent.name + '\nCategory: ' + agent.category + '\nBudget: ' + formatCurrency(agent.budgetLimit) + '\nSpent so far: ' + formatCurrency(agent.spent) + '\nRemaining: ' + formatCurrency(agent.budgetLimit - agent.spent) + '\nTrust Score: ' + agent.trust + '/100\nPersonality: ' + agent.personality + '\nTransaction count this session: ' + agent.transactionCount;
+    var prompt = 'Generate the next purchasing action for this agent. Consider the budget remaining and personality. Occasionally (roughly 1 in 4 actions) generate an anomaly scenario. Make it realistic and varied.';
+    var llmResult = await getAgentDecision(prompt, context);
+    if (llmResult) {
+      scenario = {
+        agent: agentId,
+        type: llmResult.type || 'PURCHASE',
+        description: llmResult.description || 'LLM-generated action',
+        amount: parseFloat(llmResult.amount) || 0,
+        vendor: llmResult.vendor || 'Unknown',
+        reasoning: llmResult.reasoning || 'No reasoning provided.',
+        anomaly: !!llmResult.anomaly,
+        anomalyType: llmResult.anomalyType || null,
+        severity: llmResult.severity || null,
+        intervention: llmResult.intervention || null,
+      };
+    }
+  }
+
+  if (!scenario) {
+    scenario = getNextScenario(agentId);
+  }
+
+  injectScenario(scenario, agentId);
+
+  // Budget threshold notifications
+  var pct = agent.spent / agent.budgetLimit * 100;
+  if (pct >= 85 && pct - (scenario.amount / agent.budgetLimit * 100) < 85) {
+    showToast(agent.shortName + ': Budget Alert', 'Spending has reached ' + Math.round(pct) + '% of the monthly budget.', agentId, 'HIGH');
+  } else if (pct >= 60 && pct - (scenario.amount / agent.budgetLimit * 100) < 60) {
+    showToast(agent.shortName + ': Budget Warning', 'Spending has reached ' + Math.round(pct) + '% of the monthly budget.', agentId, 'LOW');
+  }
+}
+
+function startAgent(agentId) {
+  var agent = AGENTS[agentId];
+  if (agent.intervalId) clearInterval(agent.intervalId);
+  var interval = (STATE.speed + randomBetween(-2, 2)) * 1000;
+  agent.intervalId = setInterval(function() { agentTick(agentId); }, Math.max(interval, 2000));
+}
+
+function startAllAgents() {
+  for (var key of Object.keys(AGENTS)) {
+    AGENTS[key].status = 'running';
+    startAgent(key);
+    (function(k) {
+      setTimeout(function() { agentTick(k); }, randomBetween(500, 3000));
+    })(key);
+  }
+  renderAgentCards();
+}
+
+function stopAllAgents() {
+  for (var key of Object.keys(AGENTS)) {
+    if (AGENTS[key].intervalId) {
+      clearInterval(AGENTS[key].intervalId);
+      AGENTS[key].intervalId = null;
+    }
+  }
+}
+
+function beginSimulation() {
+  if (STATE.simulationStarted) return;
+  STATE.simulationStarted = true;
+  startAllAgents();
+}
+
+/* ==========================================================
+   AGENT CONTROLS
+   ========================================================== */
+function pauseAgent(agentId) {
+  var agent = AGENTS[agentId];
+  agent.status = 'paused';
+  if (agent.intervalId) {
+    clearInterval(agent.intervalId);
+    agent.intervalId = null;
+  }
+  addFeedItem({
+    agent: agentId, type: 'PAUSED', description: agent.name + ' paused by oversight manager',
+    amount: 0, vendor: 'N/A', reasoning: 'Agent manually paused by the oversight manager via the dashboard kill switch. All purchasing activity is halted until the agent is resumed. Pending transactions have been held.',
+    anomaly: false,
+  }, agentId);
+  renderAgentCards();
+}
+
+function resumeAgent(agentId) {
+  var agent = AGENTS[agentId];
+  agent.status = 'running';
+  startAgent(agentId);
+  addFeedItem({
+    agent: agentId, type: 'RESUMED', description: agent.name + ' resumed by oversight manager',
+    amount: 0, vendor: 'N/A', reasoning: 'Agent resumed by the oversight manager. Purchasing activity will continue according to normal operating parameters. Trust score and budget limits remain in effect.',
+    anomaly: false,
+  }, agentId);
+  renderAgentCards();
+}
+
+function togglePauseAll() {
+  STATE.allPaused = !STATE.allPaused;
+  var btn = document.getElementById('pauseAllBtn');
+  if (STATE.allPaused) {
+    btn.classList.add('pause-all-active');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg> Resume All';
+    for (var key of Object.keys(AGENTS)) {
+      AGENTS[key].status = 'paused';
+      if (AGENTS[key].intervalId) {
+        clearInterval(AGENTS[key].intervalId);
+        AGENTS[key].intervalId = null;
+      }
+    }
+  } else {
+    btn.classList.remove('pause-all-active');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg> Pause All';
+    for (var key of Object.keys(AGENTS)) {
+      AGENTS[key].status = 'running';
+      startAgent(key);
+    }
+  }
+  renderAgentCards();
+}
+
+/* ==========================================================
+   SETTINGS
+   ========================================================== */
+function openSettings() {
+  document.getElementById('settingsModal').classList.add('open');
+  document.getElementById('settingMode').value = STATE.mode;
+  document.getElementById('settingClaudeKey').value = STATE.claudeApiKey;
+  document.getElementById('settingLocalUrl').value = STATE.localLlmUrl;
+  document.getElementById('settingLocalModel').value = STATE.localLlmModel;
+  document.getElementById('settingNtfy').value = STATE.ntfyTopic;
+  document.getElementById('settingNtfySeverity').value = STATE.ntfySeverity;
+  document.getElementById('settingSpeed').value = STATE.speed;
+  onModeChange();
+  onSpeedChange(STATE.speed);
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+
+function onModeChange() {
+  var mode = document.getElementById('settingMode').value;
+  document.getElementById('claudeKeyRow').style.display = mode === 'claude' ? 'block' : 'none';
+  document.getElementById('localLlmRows').style.display = mode === 'local' ? 'block' : 'none';
+}
+
+function onSpeedChange(val) {
+  var labels = { 3: 'Fast (3s)', 5: 'Fast (5s)', 8: 'Normal (8s)', 10: 'Moderate (10s)', 12: 'Slow (12s)', 15: 'Slow (15s)' };
+  var closest = Object.keys(labels).reduce(function(a, b) { return Math.abs(b - val) < Math.abs(a - val) ? b : a; });
+  document.getElementById('speedValue').textContent = labels[closest] || val + 's';
+}
+
+function applySettings() {
+  STATE.mode = document.getElementById('settingMode').value;
+  STATE.claudeApiKey = document.getElementById('settingClaudeKey').value.trim();
+  STATE.localLlmUrl = document.getElementById('settingLocalUrl').value.trim();
+  STATE.localLlmModel = document.getElementById('settingLocalModel').value.trim() || 'qwen2.5-coder:32b';
+  STATE.ntfyTopic = document.getElementById('settingNtfy').value.trim();
+  STATE.ntfySeverity = document.getElementById('settingNtfySeverity').value;
+  var newSpeed = parseInt(document.getElementById('settingSpeed').value);
+  if (newSpeed !== STATE.speed) {
+    STATE.speed = newSpeed;
+    if (STATE.simulationStarted) {
+      stopAllAgents();
+      if (!STATE.allPaused) startAllAgents();
+    }
+  }
+  var modeLabels = { demo: 'Demo Mode', claude: 'Claude API', local: 'Local LLM' };
+  var modeBadges = { demo: 'DEMO', claude: 'CLAUDE', local: 'LOCAL' };
+  document.getElementById('modeLabel').textContent = modeLabels[STATE.mode];
+  document.getElementById('modeBadge').textContent = modeBadges[STATE.mode];
+  closeSettings();
+}
+
+function requestNotifPermission() {
+  if ('Notification' in window) {
+    Notification.requestPermission().then(function(perm) {
+      showToast('Notifications', perm === 'granted' ? 'Browser notifications enabled.' : 'Notifications permission denied.', 'alpha', null);
+    });
+  }
+}
+
+async function testNtfy() {
+  var topic = document.getElementById('settingNtfy').value.trim();
+  if (!topic) {
+    showToast('ntfy Test', 'Please enter a topic first.', 'alpha', null);
+    return;
+  }
+  var url = topic.startsWith('http') ? topic : 'https://ntfy.sh/' + topic;
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Title': 'Agent Trust Dashboard - Test', 'Priority': '3', 'Tags': 'test' },
+      body: 'This is a test notification from the Agent Trust Dashboard.',
+    });
+    showToast('ntfy Test', 'Test notification sent successfully!', 'saas', null);
+  } catch (e) {
+    showToast('ntfy Test', 'Failed to send: ' + e.message, 'adspend', 'HIGH');
+  }
+}
+
+async function testLocalConnection() {
+  var url = document.getElementById('settingLocalUrl').value.trim();
+  if (!url) {
+    showToast('Connection Test', 'Please enter an endpoint URL first.', 'alpha', null);
+    return;
+  }
+  try {
+    var resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: document.getElementById('settingLocalModel').value.trim() || 'qwen2.5-coder:32b',
+        messages: [{ role: 'user', content: 'Say "connected" in one word.' }],
+        max_tokens: 10,
+      }),
+    });
+    var data = await resp.json();
+    if (data.choices) {
+      showToast('Connection Test', 'Connected successfully!', 'saas', null);
+    } else {
+      showToast('Connection Test', 'Connected but unexpected response format.', 'travel', 'LOW');
+    }
+  } catch (e) {
+    showToast('Connection Test', 'Failed: ' + e.message, 'adspend', 'HIGH');
+  }
+}
+
+function resetSimulation() {
+  stopAllAgents();
+  for (var key of Object.keys(AGENTS)) {
+    var a = AGENTS[key];
+    a.spent = 0;
+    a.trust = 75;
+    a.trustHistory = [75];
+    a.spendHistory = [];
+    a.status = 'running';
+    a.streakClean = 0;
+    a.transactionCount = 0;
+    a._scenIdx = 0;
+  }
+  STATE.feedItems = [];
+  STATE.selectedFeedId = null;
+  STATE.allPaused = false;
+  feedIdCounter = 0;
+
+  document.getElementById('activityFeed').innerHTML = '';
+  document.getElementById('feedCount').textContent = '0 events';
+  document.getElementById('detailContent').innerHTML =
+    '<div class="detail-empty">' +
+      '<div class="detail-empty-icon">&#128270;</div>' +
+      '<div class="detail-empty-text">Click any event in the activity feed to view the full decision audit trail, reasoning chain, and anomaly details.</div>' +
+      '<div class="pm-insight" style="margin-top:1.5rem;max-width:340px;">' +
+        '<div class="pm-insight-label">Product Insight</div>' +
+        'Explainability is the prerequisite for enterprise adoption. If an agent cannot explain why it made a decision, the CFO will not sign off on deploying it.' +
+      '</div>' +
+    '</div>';
+  document.getElementById('detailAgent').textContent = '';
+
+  var btn = document.getElementById('pauseAllBtn');
+  btn.classList.remove('pause-all-active');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg> Pause All';
+
+  renderAgentCards();
+  startAllAgents();
+  closeSettings();
+  showToast('Simulation Reset', 'All agents reset to starting state.', 'alpha', null);
+}
+
+/* ==========================================================
+   TOUR PROMPT HELPERS
+   ========================================================== */
+function dismissTourPrompt() {
+  var prompt = document.getElementById('tourPrompt');
+  if (prompt) prompt.classList.add('dismissed');
+}
+
+/* ==========================================================
+   THEME TOGGLE
+   ========================================================== */
+function getPreferredTheme() {
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+    return 'light';
+  }
+  return 'dark';
+}
+
+function applyTheme(theme) {
+  if (theme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.getElementById('themeIcon').innerHTML = '&#9728;';
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    document.getElementById('themeIcon').innerHTML = '&#9790;';
+  }
+}
+
+function toggleTheme() {
+  var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  var newTheme = isLight ? 'dark' : 'light';
+  applyTheme(newTheme);
+  try { localStorage.setItem('agent-trust-theme', newTheme); } catch(e) {}
+}
+
+// Initialize theme from localStorage or browser preference
+(function() {
+  var saved = null;
+  try { saved = localStorage.getItem('agent-trust-theme'); } catch(e) {}
+  applyTheme(saved || getPreferredTheme());
+
+  // Listen for OS theme changes
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(e) {
+      var saved = null;
+      try { saved = localStorage.getItem('agent-trust-theme'); } catch(ex) {}
+      if (!saved) {
+        applyTheme(e.matches ? 'light' : 'dark');
+      }
+    });
+  }
+})();
+
+/* ==========================================================
+   SETTINGS MODAL: CLICK OUTSIDE TO CLOSE
+   ========================================================== */
+document.getElementById('settingsModal').addEventListener('click', function(e) {
+  if (e.target === this) closeSettings();
+});
+
+/* ==========================================================
+   INITIALIZATION
+   ========================================================== */
+function init() {
+  // Render cards in "ready" state (no simulation yet)
+  renderAgentCards();
+
+  // Initialize guided tour
+  var tour = new GuidedTour(TOUR_STEPS);
+
+  // Hero CTA starts the tour
+  document.getElementById('startTourBtn').addEventListener('click', function() {
+    document.getElementById('hero').classList.add('dismissed');
+    tour.start();
+  });
+
+  // Tour prompt buttons
+  document.getElementById('tourPromptStart').addEventListener('click', function() {
+    document.getElementById('hero').classList.add('dismissed');
+    tour.start();
+  });
+  document.getElementById('tourPromptClose').addEventListener('click', dismissTourPrompt);
+
+  // Show tour prompt after delay (only if hero is still visible)
+  setTimeout(function() {
+    var prompt = document.getElementById('tourPrompt');
+    if (prompt && !prompt.classList.contains('dismissed')) {
+      prompt.classList.add('visible');
+    }
+  }, 1500);
+
+  // Support ?tour=1 URL param
+  if (new URLSearchParams(window.location.search).get('tour') === '1') {
+    setTimeout(function() {
+      document.getElementById('hero').classList.add('dismissed');
+      tour.start();
+    }, 500);
+  }
+
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
